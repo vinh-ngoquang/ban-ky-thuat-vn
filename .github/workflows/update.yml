@@ -13,7 +13,7 @@ on:
   schedule:
     # GitHub chạy lịch theo khả năng, hay trễ hoặc bỏ hẳn lần chạy đúng đầu giờ, nên tránh phút 00 và có lần chạy bù
     - cron: "17 11 * * 1-5"   # 18:17 giờ Việt Nam, thứ Hai đến thứ Sáu
-    - cron: "43 13 * * 1-5"   # 20:43, chạy bù, tự bỏ qua nếu hôm nay đã cập nhật
+    - cron: "43 13 * * 1-5"   # 20:43, chạy bù. Mọi lần chạy theo lịch tự bỏ qua nếu hôm nay đã cập nhật, kể cả bằng tay
   workflow_dispatch:
     inputs:
       mode:
@@ -43,7 +43,7 @@ jobs:
       - uses: actions/checkout@v4
       - id: check
         run: |
-          if [ "${{ github.event.schedule }}" = "43 13 * * 1-5" ] && grep -q "$(date -u +%Y-%m-%d)" LAST_UPDATE; then
+          if [ "${{ github.event_name }}" = "schedule" ] && grep -q "$(date -u +%Y-%m-%d)" LAST_UPDATE; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
           else
             echo "skip=false" >> "$GITHUB_OUTPUT"
